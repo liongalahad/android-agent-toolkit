@@ -11,13 +11,25 @@ This is a sanitized, configurable copy of a working setup. Private keys, pairing
 - A Linux environment with `adb` (mDNS support), `ssh`, `ssh-keygen`, and Python 3. The phone-side Termux ADB client uses its own key and pairing.
 - The Termux:Boot and cron jobs run after the device has booted and unlocked; timing and background survival depend on Android and manufacturer settings.
 
+## Dependency sources and recorded versions
+
+Dependencies are installed separately; this repository does not include app installers, executable packages, private keys, or ADB pairing credentials. Termux resolves package dependencies through its configured repositories. Use releases signed by the same source for Termux and its add-ons.
+
+- [Termux installation and releases](https://github.com/termux/termux-app#installation) and [Termux:Boot installation](https://github.com/termux/termux-boot#installation).
+- [Termux packages repository](https://github.com/termux/termux-packages) supplies `openssh`, `android-tools`, `python`, `cronie`, `procps` (`pidof`), and their dependencies, including `libc++`.
+- [Shizuku installation and setup](https://shizuku.rikka.app/guide/setup/).
+- [Android SDK Platform-Tools / Linux ADB](https://developer.android.com/tools/releases/platform-tools) and [wireless ADB setup](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi). Use an ADB build compatible with the Linux machine and supporting mDNS.
+- [OpenSSH](https://www.openssh.com/) and [Python 3](https://www.python.org/) for the Linux client; install them through the Linux distribution's package manager.
+
+On the original phone, the installed Termux versions were: `android-tools 37.0.1`, `cronie 1.7.2-4`, `libc++ 30`, `openssh 10.6p2`, `procps 3.3.17-5`, and `python 3.14.10-1`. These are a reference, not pinned requirements or a guarantee of compatibility on a new device. No third-party Python modules are used by the recovery scripts.
+
 ## Set up a replacement phone
 
 1. Open Termux:Boot once. In Termux, install prerequisites:
 
    ```sh
    pkg update
-   pkg install openssh android-tools python cronie
+   pkg install openssh android-tools python cronie procps
    mkdir -p ~/.termux/boot ~/.ssh
    chmod 700 ~/.ssh
    ```
