@@ -1,5 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/python
 import os, socket, struct, subprocess, time
+# Cron and SSH may not provide Termux's temporary-directory environment.
+os.environ['TMPDIR'] = '/data/data/com.termux/files/usr/tmp'
+os.makedirs(os.environ['TMPDIR'], exist_ok=True)
 ADB='/data/data/com.termux/files/usr/bin/adb'
 INSTANCE=os.environ.get('ADB_INSTANCE', '').lower()
 if not INSTANCE:
