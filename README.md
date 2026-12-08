@@ -91,3 +91,17 @@ On the original phone, the installed Termux versions were: `android-tools 37.0.1
 `linux/reconnect-monitor.sh` is an optional polling example, **not a working persistent service on the original Linux environment**: background processes did not survive the command session and systemd was unavailable. A suitable external service manager would be needed for unattended Linux-side reconnect. The phone-side cron does not make the Linux environment run, and an assistant does not initiate work unprompted.
 
 The local Linux and Termux ADB servers are distinct (ports 5037 and 5038). Avoid mixing their keys or terminating a server used by other work. USB/Wi-Fi debugging, Shizuku and SSH provide powerful access; trust only devices and networks you intend to authorize.
+
+## Background interruptions and recovery
+
+On the original phone, Android recorded `Foreground kill` / `KILL UID` events for Termux even though it was battery-exempt. In one event the Termux app and its wake lock stopped while `crond` and `sshd` survived; in another, the scheduler and SSH server were absent. The event records did not identify the requester. An app capable of closing apps was removed afterward, but causation and long-term reliability remain unverified. Boot startup is not a watchdog: it does not guarantee recovery if the app is killed later.
+
+If wireless ADB is enabled and the installed Termux build is **debuggable**, the following shell command can restart the existing scheduler and loopback SSH server without opening a screen. Replace `PHONE_TARGET` with the exact target from `adb devices -l`. This uses Android's `run-as`; a non-debuggable Termux build will reject it. Use the normal app or widget workflow in that case. Do not assume SSH is absent before running `sshd`.
+
+```sh
+adb -s PHONE_TARGET shell 'run-as com.termux /system/bin/sh -c '\''export HOME=/data/data/com.termux/files/home; export PATH=/data/data/com.termux/files/usr/bin:/system/bin; "$HOME/.bank-sync-start"; pidof sshd >/dev/null || sshd -o ListenAddress=127.0.0.1'\'''
+```
+
+This command refers to the banking scheduler on the original phone; it is not included in this connection-only repository. Verify the applicable scheduler exists and check its status before using it on another device. `run-as` restores processes at the time it is invoked; it does not keep them running automatically.
+
+For diagnosis, `adb -s PHONE_TARGET shell dumpsys activity exit-info com.termux` can show Android's recorded exit reason, but often not the initiating app. A bounded system-log capture can help if it includes events around the interruption; logs may contain private data. Review process status and the Termux wake lock separately, since a running `crond` does not prove that the wake lock is held.
