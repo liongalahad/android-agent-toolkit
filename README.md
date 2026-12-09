@@ -4,6 +4,14 @@ A recovery and migration guide for Android wireless ADB, a Termux SSH server, an
 
 This is a sanitized, configurable copy of a working setup. Private keys, pairing credentials, identifiers, personal data and banking automations are intentionally excluded. The scripts in this repository are templates; configure and verify them on the new device before relying on them. They do not turn on Wireless debugging after reboot or start an interactive assistant without a request.
 
+## Why this exists
+
+This kit restores the connections a Codex-style agent can use to work on an authorized Android phone in the background. With a paired ADB shell, an authorized Shizuku shell bridge, or Termux over SSH, an agent can check service status, read logs, run scripts, and restart supported services without navigating the phone's screen. Use screen-based Phone Control for tasks that require an app's interface. Android approval prompts and unlocking still require your interaction.
+
+[Mobile Codex](https://github.com/nokryong/mobile-codex) is the client used in the original setup. It runs the Codex process and command tools on the phone and offers optional accessibility-based Phone Control. The recovery scripts help restore the shell connections that its command environment can use.
+
+OpenCode is another option. The upstream [OpenCode for Android app](https://github.com/anomalyco/opencode-android) connects to an OpenCode server. A community build such as [OpenCode for Termux](https://github.com/guysoft/opencode-termux) can run the agent on the phone. Either setup needs access to an appropriately configured and authorized shell to use this kit. OpenCode integration has not been tested with this repository.
+
 ## Prerequisites
 
 - Android 11 or newer, Wi-Fi, Developer options, Wireless debugging, and Shizuku.
