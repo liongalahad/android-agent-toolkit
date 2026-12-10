@@ -1,0 +1,27 @@
+# Start from a fresh Android phone
+
+Use this guide for Android 11 or newer with Wi-Fi. The reference setup uses Mobile Codex on the phone, its optional Arch Linux ARM environment, Termux, Termux:Boot, and Shizuku. Keep the phone owner available for initial setup, sign-in, Android permission prompts, pairing, and the first unlock after reboot. A second Linux machine on the same network can also serve as the initial ADB client.
+
+## 1. Download and install the apps
+
+1. **Termux and Termux:Boot.** Choose one distribution source for both apps, such as F-Droid. Install [Termux](https://f-droid.org/packages/com.termux/) first and then [Termux:Boot](https://f-droid.org/packages/com.termux.boot/). Choose a build matching the device architecture or a universal build where offered. If using another distribution, check both upstream installation pages for compatible signatures before mixing any builds. Open Termux to initialize its environment, then open Termux:Boot once so it can register for startup. [Termux installation](https://github.com/termux/termux-app#installation) · [Termux:Boot installation](https://github.com/termux/termux-boot#installation).
+2. **Shizuku.** Install from an official distribution linked by the project, or download its APK from GitHub Releases. Open the app so it is ready for the wireless debugging setup below. [Shizuku project](https://github.com/RikkaApps/Shizuku) · [GitHub releases](https://github.com/RikkaApps/Shizuku/releases).
+3. **Mobile Codex.** On a supported ARM64 phone, download the APK from the project's Releases page and open it on the phone. Follow the Android installer prompts, review the app's requirements, then open Mobile Codex and sign in with an account that can use Codex. The owner completes sign-in and installation approvals. If Android asks to permit installation from the browser or file manager, review the source and decide on the phone. [Mobile Codex installation](https://github.com/nokryong/mobile-codex#install) · [GitHub releases](https://github.com/nokryong/mobile-codex/releases).
+
+If a Termux add-on reports a signature conflict, check the installed distribution for every Termux app. On a phone with existing Termux data, back it up before replacing any app. [Termux guidance on APK sources](https://github.com/termux/termux-app#installation).
+
+## 2. Prepare the agent and Android settings
+
+1. In Mobile Codex, open **Settings → Tools → Linux environment**, download the Linux environment, and turn on **Use Linux environment**. Choose a project folder for the agent and verify that its command environment opens. Run the Linux commands in this guide from that environment, or from the separate Linux machine you intend to pair. [Mobile Codex Linux environment](https://github.com/nokryong/mobile-codex#optional-linux-development-environment).
+2. Install Git, Python 3, OpenSSH, and an architecture-compatible ADB client with mDNS support using your Linux distribution's package manager. For the Arch Linux ARM environment, the package names are `git`, `python`, `openssh`, and `android-tools`. Verify the tools with `git --version`, `python3 --version`, `ssh -V`, `adb version`, and `adb mdns check`. An empty device list is expected before pairing. [Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools).
+3. In Android Settings, enable **Developer options** by tapping **Build number** seven times. On trusted Wi-Fi, open **Developer options → Wireless debugging** and turn it on. Under **Quick settings developer tiles**, enable **Wireless debugging** and use the Quick Settings drawer's edit control to move the tile to the first page. [Android developer options](https://developer.android.com/studio/debug/dev-options).
+4. In Shizuku, follow **Start via wireless debugging**. Start pairing in Shizuku, open Android's Wireless debugging pairing dialog and complete the code prompt through Shizuku. Return to Shizuku, tap **Start**, and confirm the app reports that it is running. This app pairing is separate from the Linux and Termux ADB pairings in the next section. [Shizuku wireless debugging setup](https://shizuku.rikka.app/guide/setup/#start-via-wireless-debugging).
+5. If the selected agent has a Shizuku shell integration, follow its documented setup, grant its requested Shizuku authorization, and verify the bridge with `id` in a harmless shell session. A running Shizuku server alone doesn't grant the agent shell access. Use the paired Linux ADB route below when the agent's native bridge is unavailable. Mobile Codex also offers optional accessibility-based Phone Control for tasks that require an app screen. The owner enables it in the app when needed. [Mobile Codex Phone Control](https://github.com/nokryong/mobile-codex#phone-controls-and-floating-chat).
+
+## 3. Configure and test the connections
+
+Continue with the [connection setup in the README](../README.md#set-up-a-replacement-phone). Run each command in the named environment. Termux and the agent's Linux environment have separate home directories and ADB keys even when they share a phone.
+
+When the setup is complete, save the Termux username, ADB mDNS instance, expected SSH host-key fingerprint, and the selected app sources in a private setup note. Generate new SSH and ADB credentials for a replacement setup. The Wireless debugging connection address and port can change after a restart.
+
+Finish with the README's reboot check and use the [recovery guide](recovery.md) if any connection fails.
