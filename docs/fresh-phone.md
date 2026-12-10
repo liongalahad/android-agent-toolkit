@@ -22,6 +22,4 @@ If a Termux add-on reports a signature conflict, check the installed distributio
 
 Continue with the [connection setup in the README](../README.md#set-up-the-phone-and-agent). Run each command in the named environment. Termux and the agent's Linux environment have separate home directories and ADB keys even when they share a phone.
 
-After completing the connection setup, return here and save the Termux username, ADB mDNS instance, expected SSH host-key fingerprint, and the selected app sources in a private setup note. Generate new SSH and ADB credentials for a replacement setup. The Wireless debugging connection address and port can change after a restart.
-
-Finish with the README's reboot check and use the [recovery guide](recovery.md) if any connection fails.
+The connection setup ends with a reboot check and instructions for giving the agent its first task. The Wireless debugging connection address and port can change after a restart. Use the [recovery guide](recovery.md) if any connection fails.

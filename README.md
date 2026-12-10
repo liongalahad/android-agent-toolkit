@@ -15,9 +15,9 @@ The owner must complete Android prompts, account sign-in, pairing, and unlocking
 
 ## Why this exists
 
-This kit restores the connections a Codex-style agent can use to work on an authorized Android phone in the background. With a paired ADB shell, an authorized Shizuku shell bridge, or Termux over SSH, an agent can check service status, read logs, run scripts, and restart supported services without navigating the phone's screen. Use screen-based Phone Control for tasks that require an app's interface. Android approval prompts and unlocking still require your interaction.
+This toolkit helps a Codex-style agent establish and use background access to an authorized Android phone. With a paired ADB shell, an authorized Shizuku shell bridge, or Termux over SSH, an agent can inspect the device, check service status, read logs, run scripts, and carry out other requested tasks supported by the available permissions. Use screen-based Phone Control for tasks that require an app's interface. Android approval prompts and unlocking still require your interaction.
 
-[Mobile Codex](https://github.com/nokryong/mobile-codex) is the client used in the original setup. It runs the Codex process and command tools on the phone and offers optional accessibility-based Phone Control. The recovery scripts help restore the shell connections that its command environment can use.
+[Mobile Codex](https://github.com/nokryong/mobile-codex) is the client used in the original setup. It runs the Codex process and command tools on the phone and offers optional accessibility-based Phone Control. The setup connects its command environment to Android and Termux. Included scripts help restore those connections after interruptions.
 
 OpenCode is another option. The upstream [OpenCode for Android app](https://github.com/anomalyco/opencode-android) connects to an OpenCode server. A community build such as [OpenCode for Termux](https://github.com/guysoft/opencode-termux) can run the agent on the phone. Either setup needs access to an appropriately configured and authorized shell to use this kit. OpenCode integration has not been tested with this repository.
 
@@ -122,7 +122,7 @@ Complete the [fresh-phone setup](docs/fresh-phone.md) first, or verify that the 
    * * * * * /data/data/com.termux/files/home/.termux-run-adb-recovery.sh > /data/data/com.termux/files/home/.termux-adb-recover.log 2>&1
    ```
 
-   On the original phone, the existing scheduler startup belongs to a separate automation. The optional boot script above provides a standalone alternative and has not been verified on a replacement phone. Avoid starting duplicate cron daemons. Check `crontab -l` and the recovery log after a minute.
+   The standalone boot script has not yet been verified on a fresh phone. Avoid starting duplicate cron daemons. Check `crontab -l` and the recovery log after a minute.
 
 7. **Verify the first SSH connection and install the reconnect helper.** Use an interactive Linux terminal for the first SSH connection so you can review its host-key prompt. From the toolkit checkout, set the values for your phone and create the ADB forward. Replace all placeholders before running these commands.
 
@@ -159,7 +159,9 @@ Complete the [fresh-phone setup](docs/fresh-phone.md) first, or verify that the 
 
 In the agent's project instructions or first task, name the authorized phone, the Linux environment containing its paired ADB client, the Termux SSH helper, and the [recovery guide](docs/recovery.md). Keep endpoint details and credentials in the appropriate local configuration.
 
-For background work, use the authorized Shizuku shell when it works in the current runtime. If the bridge is unavailable, run `adb devices -l` from the paired Linux environment, verify the target, and use `adb -s PHONE_TARGET shell`. For Termux commands, run the SSH helper and connect to the forwarded port. If discovery fails, check the recorded mDNS instance and ask the owner for the current Wireless debugging connection address when needed. Ask the owner to handle Android prompts or enable Phone Control for tasks that require the screen.
+Record the Termux username, ADB mDNS instance, SSH host-key fingerprint, and app sources in a private setup note. For background work, use the authorized Shizuku shell when it works in the current runtime. If the bridge is unavailable, run `adb devices -l` from the paired Linux environment, verify the target, and use `adb -s PHONE_TARGET shell`. For Termux commands, run the SSH helper and connect to the forwarded port. If discovery fails, check the recorded mDNS instance and ask the owner for the current Wireless debugging connection address when needed. Ask the owner to handle Android prompts or enable Phone Control for tasks that require the screen.
+
+For example, after verifying the target with `adb devices -l`, the agent can use `adb -s PHONE_TARGET shell id` to verify Android shell access. After the SSH helper succeeds, it can run a Termux command with `ssh -i ~/.ssh/codex_termux_ed25519 -p 18022 "${TERMUX_USER}@127.0.0.1" id`. The owner can then request actual tasks and review their results.
 
 ## Automation boundaries
 
