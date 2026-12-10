@@ -1,4 +1,6 @@
-# Android connection recovery kit
+# Android Agent Toolkit
+
+> **Experimental.** This toolkit is still in the experimental phase. Test the recovery workflow on your device before relying on it.
 
 A recovery and migration guide for Android wireless ADB, a Termux SSH server, and Shizuku. The phone-side recovery reconnects a separately paired Termux ADB client and starts Shizuku if needed. The Linux helper discovers the phone, forwards a local port and connects to Termux SSH.
 
