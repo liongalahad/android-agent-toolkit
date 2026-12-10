@@ -1,16 +1,17 @@
 # Android Agent Toolkit
 
-> **Experimental.** This toolkit is still in the experimental phase. Test the recovery workflow on your device before relying on it.
+> **Experimental.** The complete fresh-phone procedure has not yet been verified end to end on a clean device. Test setup and recovery before relying on them.
 
-An Android setup and recovery toolkit for shell-first phone control with Mobile Codex and similar agents. The phone-side recovery reconnects a separately paired Termux ADB client and starts Shizuku if needed. The Linux helper discovers the phone, forwards a local port and connects to Termux SSH.
+This toolkit helps you set up an AI agent to work with your Android phone through authorized background shell connections. It walks through installing the apps, configuring wireless ADB and Termux SSH, checking the agent's access, and recovering the connections after interruptions.
 
-This is a sanitized, configurable copy of a working setup. Private keys, pairing credentials, identifiers, personal data and banking automations are intentionally excluded. The scripts in this repository are templates; configure and verify them on the new device before relying on them. They do not turn on Wireless debugging after reboot or start an interactive assistant without a request.
+## Follow the setup in order
 
-## Start here
+1. **[Start with a fresh phone](docs/fresh-phone.md)** to install Mobile Codex, Termux, Termux:Boot, and Shizuku, then prepare the Linux environment and Android settings.
+2. **[Set up and verify connections](#set-up-the-phone-and-agent)** to pair both ADB clients, configure SSH and recovery jobs, and test after reboot.
+3. **[Give the agent its instructions](#give-the-agent-a-starting-point)** so it can use the connections for requested tasks.
+4. **[Recover access](docs/recovery.md)** when ADB, SSH, Shizuku, or a Termux background job stops working.
 
-- [Fresh phone setup](docs/fresh-phone.md) covers app downloads, installation, agent setup, and the owner's first-time approvals.
-- [Connection setup](#set-up-a-replacement-phone) configures ADB, SSH, and the recovery jobs and verifies them after reboot.
-- [Recovery guide](docs/recovery.md) covers broken pairing, SSH, Shizuku, and Termux background jobs.
+The owner must complete Android prompts, account sign-in, pairing, and unlocking. Device behavior and app versions vary. The scripts are configurable templates, and background jobs depend on Android keeping their processes alive.
 
 ## Why this exists
 
@@ -39,7 +40,9 @@ Dependencies are installed separately; this repository does not include app inst
 
 On the original phone, the installed Termux versions were: `android-tools 37.0.1`, `cronie 1.7.2-4`, `libc++ 30`, `openssh 10.6p2`, `procps 3.3.17-5`, and `python 3.14.10-1`. These are a reference, not pinned requirements or a guarantee of compatibility on a new device. No third-party Python modules are used by the recovery scripts.
 
-## Set up a replacement phone
+## Set up the phone and agent
+
+<a id="set-up-a-replacement-phone"></a>
 
 Complete the [fresh-phone setup](docs/fresh-phone.md) first, or verify that the same prerequisites are already in place. Here, **Linux** means the agent's Linux environment or another authorized Linux client, and **Termux** means the terminal app on the phone. Run commands in the stated environment.
 
@@ -54,7 +57,12 @@ Complete the [fresh-phone setup](docs/fresh-phone.md) first, or verify that the 
    chmod 700 ~/.ssh
    ```
 
-   Clone the same repository into `~/android-agent-toolkit` in Linux and run the Linux copy commands from that checkout. If you already have a checkout in either environment, use it.
+   In Linux, clone the toolkit separately and enter its directory. If either checkout already exists, use that checkout.
+
+   ```sh
+   git clone https://github.com/liongalahad/android-agent-toolkit.git ~/android-agent-toolkit
+   cd ~/android-agent-toolkit
+   ```
 
    If the ADB executable reports a C++ symbol error, update `libc++` and `android-tools` together. Package updates can affect existing Termux software.
 
@@ -65,7 +73,7 @@ Complete the [fresh-phone setup](docs/fresh-phone.md) first, or verify that the 
    cat ~/.ssh/codex_termux_ed25519.pub
    ```
 
-   Append the public key (one line) to Termux's `~/.ssh/authorized_keys`, then run `chmod 600 ~/.ssh/authorized_keys`. Never upload the private key. In Termux, install the SSH boot script and start the server for the current session.
+   Copy the displayed public key line into Termux using a trusted local method. In Termux, open `nano ~/.ssh/authorized_keys`, append the complete line, save with Ctrl+O and Enter, and exit with Ctrl+X. Preserve existing lines. Run `chmod 600 ~/.ssh/authorized_keys`. Never transfer the private key. In Termux, install the SSH boot script and start the server for the current session.
 
    ```sh
    cp termux/boot-sshd.sh ~/.termux/boot/codex-sshd
@@ -86,7 +94,7 @@ Complete the [fresh-phone setup](docs/fresh-phone.md) first, or verify that the 
 
    For quick access, open **Developer options → Quick settings developer tiles** and enable **Wireless debugging**. Swipe down twice to open the Quick Settings drawer. If the tile is off the first page, use **Edit** (the pencil icon) to move it there. You can then toggle Wireless debugging from the drawer. [Android developer options guide](https://developer.android.com/studio/debug/dev-options).
 
-4. On Linux, run `adb mdns services` and record the phone's `_adb-tls-connect._tcp` instance name (for example, `adb-SERIAL-INSTANCE`). Also identify the current connection address for manual troubleshooting. Connect to it if needed with `adb connect ADDRESS:CONNECTION_PORT`; check `adb devices -l`. Replace `PHONE_TARGET` in later commands with the exact first-column value for the connected phone. Verify it with `adb -s PHONE_TARGET shell id`.
+4. On Linux, run `adb mdns services` and record the phone's `_adb-tls-connect._tcp` instance name (for example, `adb-SERIAL-INSTANCE`). Also identify the current connection address for manual troubleshooting. Connect to it if needed with `adb connect ADDRESS:CONNECTION_PORT`; check `adb devices -l`. If discovery fails, use the address on the main Wireless debugging screen. The automated recovery scripts require a discoverable mDNS instance, so resolve discovery before continuing with those steps. Replace `PHONE_TARGET` in later commands with the exact first-column value for the connected phone. Verify it with `adb -s PHONE_TARGET shell id`.
 
 5. **Install phone recovery.** In Termux, copy the recovery files. When the editor opens, replace `REPLACE_WITH_ADB_INSTANCE` with the exact instance from step 4, then save and exit. Run the wrapper once to check discovery and pairing.
 
@@ -125,6 +133,8 @@ Complete the [fresh-phone setup](docs/fresh-phone.md) first, or verify that the 
    ssh -i ~/.ssh/codex_termux_ed25519 -p 18022 "${TERMUX_USER}@127.0.0.1" id
    ```
 
+   If the forward reports that port 18022 is already in use, inspect `adb forward --list` and the owning process before proceeding. The helper uses this fixed port and may replace an existing ADB forward.
+
    Compare the SSH prompt's fingerprint with the one recorded in Termux before accepting it. If the prompt shows a different key type, obtain that key type's fingerprint in Termux first. For a passphrase-protected key, use `ssh-add ~/.ssh/codex_termux_ed25519` with an SSH agent available to the Linux shell that will run the helper. The helper uses batch mode and relies on the verified host-key entry and available key.
 
    ```sh
@@ -133,9 +143,9 @@ Complete the [fresh-phone setup](docs/fresh-phone.md) first, or verify that the 
    ~/.local/bin/connect-termux
    ```
 
-   The helper discovers the phone, forwards Linux port 18022 to Termux port 8022, and runs `id` over SSH. Set `TERMUX_SSH_KEY` if you used a different key path. Set the two environment variables again in a new Linux session, or save them in your private Linux shell configuration. For direct SSH after a successful check, use the same `ssh` command without the trailing `id`.
+   When mDNS discovery is unavailable, use the manual ADB connection and SSH command above while troubleshooting discovery. The helper requires mDNS and will not use a manually connected endpoint by itself. The helper discovers the phone, forwards Linux port 18022 to Termux port 8022, and runs `id` over SSH. Set `TERMUX_SSH_KEY` if you used a different key path. Set the two environment variables again in a new Linux session, or save them in your private Linux shell configuration. For direct SSH after a successful check, use the same `ssh` command without the trailing `id`.
 
-8. **Verify after reboot.** Unlock the phone, reconnect to trusted Wi-Fi, and enable **Wireless debugging** from the Quick Settings tile. Approve any Android prompt, then wait at least a minute. From the agent's Linux environment, check `adb devices -l` and identify the current target, then run:
+8. **Verify after reboot.** Unlock the phone, reconnect to trusted Wi-Fi, and enable **Wireless debugging** from the Quick Settings tile. Approve any Android prompt, then wait at least a minute. From the agent's Linux environment, check `adb devices -l`. If the phone is missing, use the [ADB recovery checks](docs/recovery.md#linux-adb-cannot-find-or-connect-to-the-phone) to reconnect, then identify the current target and run:
 
    ```sh
    adb -s PHONE_TARGET shell id

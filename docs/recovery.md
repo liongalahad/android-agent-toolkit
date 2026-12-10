@@ -10,7 +10,7 @@ Use these checks from the agent's paired Linux shell or from Termux, as indicate
 
 ## Linux ADB cannot find or connect to the phone
 
-- Run `adb mdns services` and look for the expected `_adb-tls-connect._tcp` instance. If mDNS returns nothing, read the connection address on the main **Wireless debugging** screen and run `adb connect ADDRESS:CONNECTION_PORT` from Linux. The pairing dialog shows a different port.
+- Run `adb mdns services` and look for the expected `_adb-tls-connect._tcp` instance. If mDNS returns nothing, read the connection address on the main **Wireless debugging** screen and run `adb connect ADDRESS:CONNECTION_PORT` from Linux. The pairing dialog shows a different port. The reconnect helper and phone recovery script still require mDNS discovery. A manual connection alone does not provide their automatic discovery.
 - If the device is offline, disconnect only the stale endpoint with `adb disconnect OLD_ADDRESS:OLD_PORT`, then connect to the current endpoint. If Android has lost the pairing, pair the affected client again with a fresh code. Recheck with `adb devices -l` and run `adb -s PHONE_TARGET shell id` against the verified target.
 - If the Linux and Termux clients behave differently, check both servers separately. Use `adb -P 5038 devices -l` in Termux and `adb devices -l` in Linux. Each client has its own pairing.
 
@@ -18,7 +18,7 @@ Use these checks from the agent's paired Linux shell or from Termux, as indicate
 
 1. In Termux, run `pidof sshd` and `whoami`. If the server is absent, run `sshd -o ListenAddress=127.0.0.1`. Check that the username matches `TERMUX_USER` and that `~/.ssh/authorized_keys` contains the Linux client's public key.
 2. In Linux, run `adb -s PHONE_TARGET forward --list`. Confirm that your phone owns the `tcp:18022` to `tcp:8022` mapping. Inspect any port conflict before changing another connection's forward.
-3. For a missing host-key entry, follow the [first SSH connection procedure](../README.md#set-up-a-replacement-phone). If the key changed after reinstalling Termux or changing phones, verify the new fingerprint locally before removing the stale `[127.0.0.1]:18022` entry with `ssh-keygen -R '[127.0.0.1]:18022'`. If the private key has a passphrase, load it into an SSH agent available to the same Linux shell before running the helper.
+3. For a missing host-key entry, follow the [first SSH connection procedure](../README.md#set-up-the-phone-and-agent). If the key changed after reinstalling Termux or changing phones, verify the new fingerprint locally before removing the stale `[127.0.0.1]:18022` entry with `ssh-keygen -R '[127.0.0.1]:18022'`. If the private key has a passphrase, load it into an SSH agent available to the same Linux shell before running the helper.
 4. Rerun the helper. A successful result displays the target and the Termux account's `id` output.
 
 ## Shizuku is stopped or the agent bridge fails
