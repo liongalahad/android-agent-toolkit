@@ -65,6 +65,8 @@ On the original phone, the installed Termux versions were: `android-tools 37.0.1
 
 3. **Pair both clients separately.** In Android Settings, enable Wireless debugging, choose **Pair device with pairing code**, and enter the displayed address, pairing port, and one-time code into Linux `adb pair ADDRESS:PAIRING_PORT`. Repeat with a new pairing code for the Termux client, using `adb -P 5038 pair ADDRESS:PAIRING_PORT`. The pairing port differs from the connection port. Keep Android's pairing screen open while pairing. Don't share codes or copy ADB private keys into this repository.
 
+   For quick access, open **Developer options → Quick settings developer tiles** and enable **Wireless debugging**. Swipe down twice to open the Quick Settings drawer. If the tile is off the first page, use **Edit** (the pencil icon) to move it there. You can then toggle Wireless debugging from the drawer. [Android developer options guide](https://developer.android.com/studio/debug/dev-options).
+
 4. On Linux, run `adb mdns services` and record the phone's `_adb-tls-connect._tcp` instance name (for example, `adb-SERIAL-INSTANCE`). Also identify the current connection address for manual troubleshooting. Connect to it if needed with `adb connect ADDRESS:CONNECTION_PORT`; check `adb devices -l`.
 
 5. **Install phone recovery.** Copy `termux/adb-recover.py` to `~/.termux-adb-recover.py` and `termux/run-recovery.sh` to `~/.termux-run-adb-recovery.sh`. Edit the latter and replace `REPLACE_WITH_ADB_INSTANCE` with the exact instance from step 4. Make the wrapper executable. Run it once to check discovery and pairing:
@@ -94,7 +96,7 @@ On the original phone, the installed Termux versions were: `android-tools 37.0.1
 
    The helper uses `~/.ssh/codex_termux_ed25519` by default; override with `TERMUX_SSH_KEY`. It forwards Linux port 18022 to Termux port 8022 and checks SSH. Confirm the SSH host key fingerprint through a trusted local channel on first connection. If discovery fails, find the current connection address in Wireless debugging and connect manually. Verify the intended phone before running commands.
 
-8. **Verify after reboot.** Enable Wireless debugging manually after unlocking, approve any Android prompt, then allow at least a minute. Check `~/.termux-adb-recover.log`, `~/.termux-shizuku-start.log`, and Shizuku's app status. From Linux, run the helper again. Battery optimization exemptions and a Termux wake lock can improve reliability but may use more battery and do not guarantee uninterrupted operation.
+8. **Verify after reboot.** After unlocking, turn on Wireless debugging from its Quick Settings tile or from Developer options, approve any Android prompt, then allow at least a minute. Check `~/.termux-adb-recover.log`, `~/.termux-shizuku-start.log`, and Shizuku's app status. From Linux, run the helper again. Battery optimization exemptions and a Termux wake lock can improve reliability but may use more battery and do not guarantee uninterrupted operation.
 
 ## Automation boundaries
 
