@@ -155,6 +155,10 @@ Complete the [fresh-phone setup](docs/fresh-phone.md) first, or verify that the 
 
    Success means the Android shell returns an identity, Shizuku reports a process ID, and the helper returns the Termux account's identity. In Termux, check that `~/.termux-adb-recover.log` was updated after reboot. The Shizuku start log is updated only when the recovery job attempts a start. For a failure, follow the [recovery guide](docs/recovery.md).
 
+## Optional: use local ADB without Wi-Fi
+
+[Enable local ADB for a temporary session](docs/local-adb.md) to access the phone through `127.0.0.1:5555` after turning off Wi-Fi and Wireless debugging. This was tested on one Android 16 Motorola; the listener is exposed on all interfaces, and reboot persistence is unverified. Read the security and cleanup instructions before enabling it.
+
 ## Give the agent a starting point
 
 In the agent's project instructions or first task, name the authorized phone, the Linux environment containing its paired ADB client, the Termux SSH helper, and the [recovery guide](docs/recovery.md). Keep endpoint details and credentials in the appropriate local configuration.
